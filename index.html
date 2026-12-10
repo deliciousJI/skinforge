@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>SkinForge</title>
+<!-- 平板：從主畫面開啟時以獨立 App 全螢幕顯示，沒有網址列 -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#1e2128" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="SkinForge" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <script type="module" crossorigin src="./assets/index-QyHFywRA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D59kyVfU.css">
+</head>
+<body>
+<nav class="menubar" id="menubar">
+  <span class="app">⛏ SkinForge</span>
+</nav>
+
+<header class="toolbar">
+  <button class="tb" data-act="new" title="新增 (Ctrl+N)">📄 新增</button>
+  <button class="tb" data-act="open" title="開啟 PNG 或專案 (Ctrl+O)">📂 開啟</button>
+  <button class="tb" data-act="importPlayer" title="輸入玩家名稱抓 skin">👤 從玩家匯入</button>
+  <button class="tb" data-act="save" title="儲存專案，保留圖層 (Ctrl+S)">💾 儲存</button>
+  <button class="tb" data-act="exportPng" title="匯出 Minecraft 可用的 PNG (Ctrl+E)">📤 匯出 PNG</button>
+  <div class="sep"></div>
+  <button class="tb" data-act="undo" id="undoBtn" title="復原 (Ctrl+Z)">↶</button>
+  <button class="tb" data-act="redo" id="redoBtn" title="重做 (Ctrl+Y)">↷</button>
+  <div class="sep"></div>
+  <span class="lbl">模型</span>
+  <div class="seg" id="modelSeg"><button data-v="0">Steve 4px</button><button data-v="1">Alex 3px</button></div>
+  <div class="sep"></div>
+  <span class="lbl">3D 畫在</span>
+  <div class="seg" id="targetSeg"><button data-v="inner">本體</button><button data-v="outer">外層</button></div>
+  <div class="sep"></div>
+  <button class="tb toggle" data-toggle="mirror" title="左右鏡像繪製 (M)">⇋ 鏡像</button>
+  <button class="tb toggle" data-toggle="grid" title="格線 (G)：2D 畫出每一格；3D 只畫「3D 畫在」那一層（本體每一格，外層只畫空格）">▦ 格線</button>
+  <input type="color" id="gridColor" class="gridcolor" title="格線顏色">
+  <button class="tb toggle" data-toggle="showOuter" title="顯示外層 (O)">🧥 外層</button>
+  <button class="tb toggle" data-toggle="regions" title="2D 部位標示 (P)">🏷 部位標示</button>
+</header>
+
+<div class="main">
+  <aside class="tools" id="tools"></aside>
+
+  <section class="center">
+    <div class="viewtabs">
+      <div class="seg big" id="viewSeg">
+        <button data-v="3d" title="只看 3D 模型 (1)">🧊 3D</button>
+        <button data-v="split" title="3D 和 2D 並排 (2)">◫ 並排</button>
+        <button data-v="2d" title="只看 2D 貼圖 (3)">🖼 2D 貼圖</button>
+      </div>
+      <div class="grow"></div>
+      <button class="tb" id="sideToggle" title="顯示或隱藏右側面板">☰ 面板</button>
+    </div>
+    <div class="views" id="views">
+      <div class="pane" id="pane3d">
+        <span class="info" title="3D 操作&#10;左鍵：在模型上畫（點空白處拖曳＝旋轉）&#10;右鍵拖曳：旋轉&#10;中鍵拖曳：平移&#10;滾輪：縮放">ⓘ</span>
+        <div class="viewbtns">
+          <button data-view="front" title="正面">前</button><button data-view="back" title="背面">後</button>
+          <button data-view="right" title="角色的右側">右</button><button data-view="left" title="角色的左側">左</button>
+          <button data-view="top" title="從上往下看">上</button><button data-view="default" title="重設視角">⟲</button>
+        </div>
+        <div class="floatbar">
+          <span class="flabel">🎬</span>
+          <select id="animSel" title="動畫"></select>
+          <input type="range" id="animSpeed" min="25" max="200" step="25" title="動畫速度">
+          <span class="speedval" id="animSpeedVal"></span>
+          <button id="autoRotate" title="自動旋轉展示">🔄</button>
+          <span class="sep"></span>
+          <select id="bgSel" title="背景">
+            <option value="gradient">深色漸層</option><option value="dark">純黑</option><option value="light">淺色</option><option value="sky">草地天空</option><option value="green">綠幕</option>
+          </select>
+          <button data-act="exportRender" title="匯出 3D 渲染圖">📷</button>
+        </div>
+      </div>
+      <div class="pane" id="pane2d">
+        <span class="info" title="2D 貼圖 64×64&#10;左鍵：主色　右鍵：副色&#10;空白鍵或中鍵拖曳：平移&#10;滾輪：縮放">ⓘ</span>
+        <div class="zoomctl">
+          <button data-z="in">＋</button><button data-z="out">－</button><button data-z="fit" title="符合視窗">⤢</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="sec">
+      <h3>工具設定 <small id="toolName"></small></h3>
+      <div class="body" id="toolOpts">
+        <div class="row" data-for="pencil eraser noise dodge layercopy"><label>筆刷大小</label><input type="range" min="1" max="8" data-k="brushSize"><span class="val"></span></div>
+        <div class="row" data-for="pencil eraser noise line rect gradient layercopy"><label>不透明度</label><input type="range" min="1" max="100" data-k="opacity"><span class="val"></span></div>
+        <div class="row" data-for="noise"><label>雜訊強度</label><input type="range" min="0" max="100" data-k="noise"><span class="val"></span></div>
+        <div class="row" data-for="dodge"><label>強度</label><input type="range" min="1" max="30" data-k="dodge"><span class="val"></span></div>
+        <div class="row" data-for="bucket gradient"><label>範圍</label>
+          <div class="seg small" id="scopeSeg"><button data-v="face">同一面</button><button data-v="layer">整張圖</button></div></div>
+        <div class="row btns" data-for="select move">
+          <button class="mini" data-act="selectAll">全選</button><button class="mini" data-act="deselect">取消選取</button>
+          <button class="mini" data-act="flipH">⇆ 翻轉</button><button class="mini" data-act="flipV">⇅ 翻轉</button><button class="mini" data-act="clear">清除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>顏色 <small id="editing">編輯主色</small></h3>
+      <div class="body">
+        <canvas id="sv" width="276" height="120"></canvas>
+        <canvas id="hue" width="276" height="12"></canvas>
+        <canvas id="alpha" width="276" height="12"></canvas>
+        <div class="hexrow">
+          <div class="pair"><div id="swP" title="主色"></div><div id="swS" title="副色"></div></div>
+          <input id="hex" spellcheck="false" />
+          <button class="mini" data-act="swap" title="互換主副色 (X)">⇄</button>
+        </div>
+        <div class="subt">調色盤</div>
+        <div class="pal" id="pal" title="左鍵：設成主色　右鍵：把目前主色存進這格"></div>
+        <div class="subt">最近使用</div>
+        <div class="pal" id="recent"></div>
+      </div>
+    </div>
+
+    <div class="sec grow">
+      <div class="tabs"><button data-tab="parts" title="內 = 本體層、外 = 外層&#10;點部位名稱：只顯示該部位">部位顯示</button><button data-tab="layers" title="雙擊圖層名稱可以重新命名">圖層</button></div>
+      <div class="body tabbody" data-tab="parts">
+        <div class="doll" id="doll"></div>
+        <div class="dollbtns">
+          <button class="mini" data-act="showAll">全部顯示</button>
+          <button class="mini" data-act="hideOuter">隱藏所有外層</button>
+        </div>
+      </div>
+      <div class="body tabbody" data-tab="layers">
+        <div id="layers"></div>
+        <div class="row"><label>不透明度</label><input type="range" min="0" max="100" id="layerOpacity"><span class="val" id="layerOpacityVal"></span></div>
+        <div class="lbtns">
+          <button class="mini" data-act="layerAdd" title="新增圖層">＋</button>
+          <button class="mini" data-act="layerDup" title="複製圖層">⧉</button>
+          <button class="mini" data-act="layerUp" title="上移">▲</button>
+          <button class="mini" data-act="layerDown" title="下移">▼</button>
+          <button class="mini" data-act="layerMerge" title="向下合併">⤓ 合併</button>
+          <button class="mini" data-act="layerDel" title="刪除圖層">🗑</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="status">
+  <span>座標 <b id="sCoord">—</b></span>
+  <span>部位 <b id="sPart">—</b></span>
+  <span>模型 <b id="sModel"></b></span>
+  <span>縮放 <b id="sZoom"></b></span>
+  <span class="grow"></span>
+  <span id="sAi" class="ai off" title="AI 協作未連線&#10;在另一個 Claude Code 對話中使用 skinforge 工具，就會自動連上">🤖 未連線</span>
+  <span id="sFile"></span>
+</footer>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+</body>
+</html>
